@@ -1,14 +1,20 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // MAIN CHARACTER: the cube the player moves with the keyboard.
 public class Player : MonoBehaviour
 {
     // Values I set in the Inspector
-    [SerializeField] private float speed = 5f;
+    [SerializeField] private float speed = 6f;
     [SerializeField] private int maxHealth = 100;
+    [SerializeField] private int applesToWin = 10;
+    [SerializeField] private float arenaSize = 9.5f; // how far the player can walk from the center
 
     // PROTECTED VALUE
     private int health;
+
+    // Score: how many apples the player has eaten
+    private int apples;
 
     // Property with a guard: never below 0, never above maxHealth
     public int Health
@@ -31,24 +37,46 @@ public class Player : MonoBehaviour
         }
     }
 
-    // Calculated property (get only)
+    // Read-only from outside: only AddApple() can change it
+    public int Apples
+    {
+        get { return apples; }
+    }
+
+    // Calculated properties (get only)
     public bool IsAlive
     {
         get { return health > 0; }
+    }
+
+    public bool HasWon
+    {
+        get { return apples >= applesToWin; }
+    }
+
+    public bool IsPlaying
+    {
+        get { return IsAlive && !HasWon; }
     }
 
     // Start values (a MonoBehaviour has no constructor)
     void Start()
     {
         Health = maxHealth;
-        Debug.Log("Game started. Health: " + Health);
+        apples = 0;
     }
 
     void Update()
     {
-        if (!IsAlive)
+        // R restarts the game by loading the scene again
+        if (Input.GetKeyDown(KeyCode.R))
         {
-            return; // dead players cannot move
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        if (!IsPlaying)
+        {
+            return; // the game is over, the player cannot move
         }
 
         float x = Input.GetAxis("Horizontal"); // A/D or arrow keys
@@ -56,6 +84,12 @@ public class Player : MonoBehaviour
 
         Vector3 move = new Vector3(x, 0f, z);
         transform.Translate(move * speed * Time.deltaTime);
+
+        // Keep the player on the ground (cannot walk off the edge)
+        Vector3 pos = transform.position;
+        pos.x = Mathf.Clamp(pos.x, -arenaSize, arenaSize);
+        pos.z = Mathf.Clamp(pos.z, -arenaSize, arenaSize);
+        transform.position = pos;
     }
 
     // Called by Enemy (decreases health)
@@ -63,11 +97,6 @@ public class Player : MonoBehaviour
     {
         Health = Health - amount;
         Debug.Log("Ouch! Health: " + Health);
-
-        if (!IsAlive)
-        {
-            Debug.Log("Game Over!");
-        }
     }
 
     // Called by Pickup (increases health)
@@ -77,16 +106,27 @@ public class Player : MonoBehaviour
         Debug.Log("Healed! Health: " + Health);
     }
 
-    // Shows the health on the screen
+    // Called by Pickup (increases the score)
+    public void AddApple()
+    {
+        apples = apples + 1;
+        Debug.Log("Apples: " + apples + " / " + applesToWin);
+    }
+
+    // Shows the health, score and messages on the screen
     void OnGUI()
     {
-        if (IsAlive)
+        GUI.skin.label.fontSize = 28;
+        GUI.Label(new Rect(20, 20, 400, 40), "Health: " + Health);
+        GUI.Label(new Rect(20, 60, 400, 40), "Apples: " + apples + " / " + applesToWin);
+
+        if (!IsAlive)
         {
-            GUI.Label(new Rect(10, 10, 300, 30), "Health: " + Health);
+            GUI.Label(new Rect(20, 120, 600, 40), "GAME OVER - press R to restart");
         }
-        else
+        else if (HasWon)
         {
-            GUI.Label(new Rect(10, 10, 300, 30), "GAME OVER");
+            GUI.Label(new Rect(20, 120, 600, 40), "YOU WIN! - press R to play again");
         }
     }
 }
