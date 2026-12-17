@@ -17,7 +17,7 @@ public class Enemy : Interactable
         transform.position = Vector3.MoveTowards(transform.position, target.transform.position, speed * Time.deltaTime);
     }
 
-    protected override void Apply(Player player)
+    public override void Apply(Player player)
     {
         player.TakeDamage(info.Amount);
         base.Apply(player); // then do what the parent does: jump away

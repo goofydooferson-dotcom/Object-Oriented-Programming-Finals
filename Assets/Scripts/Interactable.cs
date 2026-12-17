@@ -31,7 +31,8 @@ public class Interactable : MonoBehaviour
 
     // VIRTUAL: each child class overrides this to say what happens.
     // Default behaviour: jump to a new place away from the player.
-    protected virtual void Apply(Player player)
+    // public, because Player also calls it (in Grab) through an array.
+    public virtual void Apply(Player player)
     {
         MoveAwayFrom(player.transform.position);
     }

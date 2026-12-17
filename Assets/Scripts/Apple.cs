@@ -1,7 +1,7 @@
 // CHILD CLASS: increases health and the score.
 public class Apple : Interactable
 {
-    protected override void Apply(Player player)
+    public override void Apply(Player player)
     {
         player.Heal(info.Amount);
         player.AddApple();
