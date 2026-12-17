@@ -1,15 +1,16 @@
 // DATA CLASS: a normal C# class, NOT a MonoBehaviour.
-public class Collectible
+// Holds the name and the amount (heal or damage) of an Interactable.
+public class ItemInfo
 {
     // Private fields
     private string name;
-    private int points;
+    private int amount;
 
     // Constructor with parameters
-    public Collectible(string name, int points)
+    public ItemInfo(string name, int amount)
     {
         this.name = name;
-        this.points = points;
+        this.amount = amount;
     }
 
     // Properties (read only from outside)
@@ -18,8 +19,8 @@ public class Collectible
         get { return name; }
     }
 
-    public int Points
+    public int Amount
     {
-        get { return points; }
+        get { return amount; }
     }
 }
