@@ -9,12 +9,20 @@ public class Player : MonoBehaviour
     [SerializeField] private int maxHealth = 100;
     [SerializeField] private int applesToWin = 10;
     [SerializeField] private float arenaSize = 9.5f; // how far the player can walk from the center
+    [SerializeField] private float grabRange = 3f;   // how close things must be for Grab
+    [SerializeField] private int maxGrabs = 3;       // how many times Grab can be used
 
     // PROTECTED VALUE
     private int health;
 
     // Score: how many apples the player has eaten
     private int apples;
+
+    // How many grabs are left
+    private int grabsLeft;
+
+    // ARRAY of the BASE type: holds every Apple, Enemy and Spike in the scene
+    private Interactable[] things;
 
     // Property with a guard: never below 0, never above maxHealth
     public int Health
@@ -64,6 +72,10 @@ public class Player : MonoBehaviour
     {
         Health = maxHealth;
         apples = 0;
+        grabsLeft = maxGrabs;
+
+        // Find every object whose class inherits from Interactable
+        things = FindObjectsByType<Interactable>(FindObjectsSortMode.None);
     }
 
     void Update()
@@ -90,23 +102,52 @@ public class Player : MonoBehaviour
         pos.x = Mathf.Clamp(pos.x, -arenaSize, arenaSize);
         pos.z = Mathf.Clamp(pos.z, -arenaSize, arenaSize);
         transform.position = pos;
+
+        // Space = Grab
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            Grab();
+        }
     }
 
-    // Called by Enemy (decreases health)
+    // GRAB: touch everything near the player at once.
+    // The virtual method Apply is called through the array of the base type,
+    // so each object runs its own version (Apple heals, Enemy and Spike hurt).
+    private void Grab()
+    {
+        if (grabsLeft <= 0)
+        {
+            return; // no grabs left
+        }
+
+        grabsLeft = grabsLeft - 1;
+
+        foreach (Interactable thing in things)
+        {
+            float distance = Vector3.Distance(transform.position, thing.transform.position);
+
+            if (distance <= grabRange && IsPlaying)
+            {
+                thing.Apply(this);
+            }
+        }
+    }
+
+    // Called by Enemy and Spike (decreases health)
     public void TakeDamage(int amount)
     {
         Health = Health - amount;
         Debug.Log("Ouch! Health: " + Health);
     }
 
-    // Called by Pickup (increases health)
+    // Called by Apple (increases health)
     public void Heal(int amount)
     {
         Health = Health + amount;
         Debug.Log("Healed! Health: " + Health);
     }
 
-    // Called by Pickup (increases the score)
+    // Called by Apple (increases the score)
     public void AddApple()
     {
         apples = apples + 1;
@@ -119,14 +160,15 @@ public class Player : MonoBehaviour
         GUI.skin.label.fontSize = 28;
         GUI.Label(new Rect(20, 20, 400, 40), "Health: " + Health);
         GUI.Label(new Rect(20, 60, 400, 40), "Apples: " + apples + " / " + applesToWin);
+        GUI.Label(new Rect(20, 100, 400, 40), "Grabs (Space): " + grabsLeft);
 
         if (!IsAlive)
         {
-            GUI.Label(new Rect(20, 120, 600, 40), "GAME OVER - press R to restart");
+            GUI.Label(new Rect(20, 160, 600, 40), "GAME OVER - press R to restart");
         }
         else if (HasWon)
         {
-            GUI.Label(new Rect(20, 120, 600, 40), "YOU WIN! - press R to play again");
+            GUI.Label(new Rect(20, 160, 600, 40), "YOU WIN! - press R to play again");
         }
     }
 }
