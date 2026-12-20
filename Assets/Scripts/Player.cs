@@ -45,6 +45,28 @@ public class Player : MonoBehaviour
         }
     }
 
+    // Second property with a guard: never below 0, never above maxGrabs.
+    // private set: only the Player can change it, everyone can read it.
+    public int GrabsLeft
+    {
+        get { return grabsLeft; }
+        private set
+        {
+            if (value < 0)
+            {
+                grabsLeft = 0;
+            }
+            else if (value > maxGrabs)
+            {
+                GrabsLeft = maxGrabs;
+            }
+            else
+            {
+                grabsLeft = value;
+            }
+        }
+    }
+
     // Read-only from outside: only AddApple() can change it
     public int Apples
     {
@@ -72,7 +94,7 @@ public class Player : MonoBehaviour
     {
         Health = maxHealth;
         apples = 0;
-        grabsLeft = maxGrabs;
+        GrabsLeft = maxGrabs;
 
         // Find every object whose class inherits from Interactable
         things = FindObjectsByType<Interactable>(FindObjectsSortMode.None);
@@ -115,12 +137,12 @@ public class Player : MonoBehaviour
     // so each object runs its own version (Apple heals, Enemy and Spike hurt).
     private void Grab()
     {
-        if (grabsLeft <= 0)
+        if (GrabsLeft == 0)
         {
             return; // no grabs left
         }
 
-        grabsLeft = grabsLeft - 1;
+        GrabsLeft = GrabsLeft - 1;
 
         foreach (Interactable thing in things)
         {
