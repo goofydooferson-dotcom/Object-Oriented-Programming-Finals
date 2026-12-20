@@ -17,6 +17,12 @@ public class Enemy : Interactable
         transform.position = Vector3.MoveTowards(transform.position, target.transform.position, speed * Time.deltaTime);
     }
 
+    // From the abstract method in Interactable
+    protected override string GetMessage()
+    {
+        return "Ouch!";
+    }
+
     public override void Apply(Player player)
     {
         player.TakeDamage(info.Amount);

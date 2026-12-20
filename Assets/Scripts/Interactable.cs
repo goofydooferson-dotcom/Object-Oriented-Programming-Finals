@@ -1,8 +1,9 @@
 using UnityEngine;
 
-// BASE CLASS for everything that does something to the player when touched
+// ABSTRACT BASE CLASS for everything that does something to the player when touched
 // (Apple, Enemy, Spike). The touch code is written only here, once.
-public class Interactable : MonoBehaviour
+// abstract: you cannot put a plain "Interactable" in the game, only its children.
+public abstract class Interactable : MonoBehaviour
 {
     // protected: the child classes can use these, other classes cannot
     [SerializeField] protected string itemName = "Item";
@@ -24,10 +25,14 @@ public class Interactable : MonoBehaviour
 
         if (player != null && player.IsPlaying)
         {
-            Debug.Log("Touched " + info.Name);
+            Debug.Log(info.Name + ": " + GetMessage());
             Apply(player);
         }
     }
+
+    // ABSTRACT: no body here. Every child class MUST write its own
+    // (Apple says "Yum!", Enemy and Spike say "Ouch!").
+    protected abstract string GetMessage();
 
     // VIRTUAL: each child class overrides this to say what happens.
     // Default behaviour: jump to a new place away from the player.
