@@ -155,18 +155,19 @@ public class Player : MonoBehaviour
         }
     }
 
-    // Called by Enemy and Spike (decreases health)
-    public void TakeDamage(int amount)
+    // Called by Enemy and Spike (decreases health).
+    // The parameter is the INTERFACE type: anything that is IDamaging can hurt the player.
+    public void TakeDamage(IDamaging source)
     {
-        Health = Health - amount;
-        Debug.Log("Ouch! Health: " + Health);
+        Health = Health - source.GetDamage();
+        Debug.Log("Health: " + Health);
     }
 
     // Called by Apple (increases health)
     public void Heal(int amount)
     {
         Health = Health + amount;
-        Debug.Log("Healed! Health: " + Health);
+        Debug.Log("Health: " + Health);
     }
 
     // Called by Apple (increases the score)

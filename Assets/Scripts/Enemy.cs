@@ -1,7 +1,8 @@
 using UnityEngine;
 
 // CHILD CLASS: decreases health. It also chases the player.
-public class Enemy : Interactable
+// It also uses the IDamaging interface.
+public class Enemy : Interactable, IDamaging
 {
     [SerializeField] private float speed = 2.5f;
 
@@ -17,6 +18,12 @@ public class Enemy : Interactable
         transform.position = Vector3.MoveTowards(transform.position, target.transform.position, speed * Time.deltaTime);
     }
 
+    // From the IDamaging interface
+    public int GetDamage()
+    {
+        return info.Amount;
+    }
+
     // From the abstract method in Interactable
     protected override string GetMessage()
     {
@@ -25,7 +32,7 @@ public class Enemy : Interactable
 
     public override void Apply(Player player)
     {
-        player.TakeDamage(info.Amount);
+        player.TakeDamage(this);
         base.Apply(player); // then do what the parent does: jump away
     }
 }
