@@ -58,7 +58,7 @@ public class Player : MonoBehaviour
             }
             else if (value > maxGrabs)
             {
-                GrabsLeft = maxGrabs;
+                grabsLeft = maxGrabs;
             }
             else
             {
@@ -71,6 +71,12 @@ public class Player : MonoBehaviour
     public int Apples
     {
         get { return apples; }
+    }
+
+    // Read-only, so GameUI can show "Apples: 3 / 10"
+    public int ApplesToWin
+    {
+        get { return applesToWin; }
     }
 
     // Calculated properties (get only)
@@ -175,23 +181,5 @@ public class Player : MonoBehaviour
     {
         apples = apples + 1;
         Debug.Log("Apples: " + apples + " / " + applesToWin);
-    }
-
-    // Shows the health, score and messages on the screen
-    void OnGUI()
-    {
-        GUI.skin.label.fontSize = 28;
-        GUI.Label(new Rect(20, 20, 400, 40), "Health: " + Health);
-        GUI.Label(new Rect(20, 60, 400, 40), "Apples: " + apples + " / " + applesToWin);
-        GUI.Label(new Rect(20, 100, 400, 40), "Grabs (Space): " + grabsLeft);
-
-        if (!IsAlive)
-        {
-            GUI.Label(new Rect(20, 160, 600, 40), "GAME OVER - press R to restart");
-        }
-        else if (HasWon)
-        {
-            GUI.Label(new Rect(20, 160, 600, 40), "YOU WIN! - press R to play again");
-        }
     }
 }
